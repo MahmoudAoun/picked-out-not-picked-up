@@ -21,9 +21,9 @@ The project must use only the SkillCorner dataset provided for this event, and/o
 The submitted code and analysis must be reproducible without proprietary software (e.g. no Excel, Tableau, PowerBI).
 4
 Submissions consist of:
-A YouTube video of at most one minute summarising and elevator-pitching your project, presented and voiced by you or your teammate.
+A YouTube video of at most three minutes (updated by the organisers; originally one minute), presented and voiced by you or your teammate. It should cover: what you did; why you chose to solve this problem; how you approached and solved it; the project's implications and open-source potential.
 A publicly available GitHub repository containing all resources, files and code relevant to the project (except for the data), under an open-source licence. The project should work out of the box. The repository should include a LICENSE.md file. See tldrlegal.com for more information.
-A README.md file of up to 1000 words, with a maximum of two figures or tables in total, in any combination, supplementing your one-minute pitch. It must include sufficient documentation to reproduce the results, including instructions on how to run the project in a clean environment.
+A README.md file of up to 1000 words, with a maximum of two figures or tables in total, in any combination, written in your own words and aligned with the content of your three-minute video. It must include sufficient documentation to reproduce the results, including instructions on how to run the project in a clean environment.
 Reviewing
 Entries will be reviewed by a panel of experts from sports, data and open-source analytics. Strong projects will combine a clear question with thoughtful use of the available data and a result that others can understand, use or build upon.
 
