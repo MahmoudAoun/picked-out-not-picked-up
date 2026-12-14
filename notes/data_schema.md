@@ -78,3 +78,10 @@ Scripts: `notebooks/02_extrapolation_check.py` and ad hoc checks logged in `note
 - **Movement is smoothed.** 5-10 s runs: speed std median 0.48 m/s estimated vs 0.84 detected; median max speed 2.8 vs 3.8 m/s; p90 acceleration 1.4 vs 2.1 m/s2. Partly confounded (off-screen players are far from the ball and less active), but velocity-based features (pitch control, time-to-intercept, pressure) are least trustworthy for estimated players.
 - **Vendor accuracy for off-screen players** (SkillCorner, 17 Nov 2026, 1,375 matches vs optical ground truth, V3 2024 → V4 2026): position MAE 3.40 → 2.55 m; within 4 m 75.1% → 82.8%; speed MAE 1.92 → 1.54 km/h; within 2 km/h 65.6% → 74.0%. Visible players: position MAE 1.03 → 0.71 m. Our open data is presumably V3 (phases spec says "generated from Tracking v3"; **?** not confirmed for the tracking files). Averages only; no breakdown by gap length.
 - Undetected back-line players at possession losses are 98% off-screen, not occluded inside the camera view.
+
+## Goals and goal labels (checked 2026-12-10, all 20 matches)
+Script `notebooks/06_goal_counts.py`; details in `decisions.md` ("Goal counts reconciled").
+- Ground truth: `match.json` `home_team_score + away_team_score` = 66 = player `goal` (64) + `own_goal` (2).
+- Goal-ending shots: `player_possession` with `end_type == shot` and `game_interruption_after == goal_for` (61). Quirks: an own goal off the attacker's shot is labelled `goal_against` (1 case); a label can sit on the event before the scoring shot, which then has `game_interruption_before == goal_for` (1 case). `game_interruption_before == goal_for` on a shot is not reliable on its own (it also appears on a non-scoring set-play shot in 1886347).
+- Penalties are not events: a scored penalty shows up only as the next kick-off, labelled `penalty_against`. `game_interruption_after` also takes `penalty_for/against`.
+- `lead_to_goal` / `lead_to_shot` flag events in a sequence that ends in a goal/shot, so several events (and several shots, e.g. rebounds) share one goal. Never count goals with them.

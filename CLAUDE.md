@@ -1,7 +1,16 @@
 # Analytics Cup 2027 — Football: Defensive Positioning
 
 Competition entry (single author: Mahmoud Aoun). Full brief: `claude/brief.md` — read it before proposing scope.
-Question space: how tracking + contextual data help us understand how players and teams defend (team shape, spacing, pressure, compactness, marking, decision-making). The specific question is **not chosen yet**; see `notes/decisions.md` once it exists.
+Question space: how tracking + contextual data help us understand how players and teams defend (team shape, spacing, pressure, compactness, marking, decision-making).
+
+**Question: "Who should you pick up?"**, about defending open-play crosses (topic chosen 2026-12-08, framing agreed 2026-12-14). Finding: a cross is defended before the ball arrives. The crosser picks movement, not position or space (confirmed). Danger comes from leaving that runner with no defender within about 4 m (exploratory), and pressure after the reception barely matters (exploratory). Deliverable: a priority rule (cover the top threat within about 4 m) and a tool that flags crosses where it was broken. Rest defence was dropped: the back line is mostly unobserved after possession losses high up the pitch.
+
+**At the start of every session read** `notes/project_plan.md` (problem, plan, milestones), then `notes/decisions.md` (dated log of every decision and result; newest at the bottom) and `notes/crosses_definitions.md` (pre-registered definitions and tests).
+
+## Pre-registration and held-out matches
+- Definitions, thresholds and tests are fixed in `notes/crosses_definitions.md` **before** results are seen. Any later change goes in `decisions.md` with the date and reason. Failed tests are reported as findings (e.g. K1), never quietly dropped.
+- The 20 matches were split into 10 discovery and 10 confirmation matches (lists and seed in `decisions.md`). The single confirmation run (`notebooks/07_confirmation.py`) took place on 2026-12-10: H1 confirmed, H2 not. **Never rerun it.** All 20 matches may now be used, but every new result is exploratory and must be labelled so.
+- Exploratory results stay labelled as exploratory until confirmed.
 
 ## Hard rules (disqualification risks)
 - Use ONLY the provided SkillCorner data (and prior Analytics Cups). Never fetch, scrape or suggest external data, video or extra matches.
@@ -20,12 +29,15 @@ Prefer one sharp question, a transparent method, and one very clear visual over 
 - `data/raw/aggregates/`: season-level A-League 2024/25 physical, OBR and passing CSVs (no defensive tracking).
 - `data/raw/matches.json`: match list.
 - Schema notes go in `notes/data_schema.md`. Reference tutorials are in `reference_docs/tutorials/`.
-- Tracking pitfalls to check every time: attacking direction flips at half-time, team/side IDs, frame rate, extrapolated (not observed) positions, off-screen players.
+- Tracking pitfalls to check every time: attacking direction flips at half-time, team/side IDs, frame rate, extrapolated (not observed) positions, off-screen players. Tracking is in fixed broadcast coordinates, while event coordinates are normalised so the team in possession attacks left to right.
+- SkillCorner labels (`cross_receiver` runs, `targeted`, `received`, phases, `defensive_structure`) are model outputs, not ground truth.
+- Goals: **66** in the 20 matches (scores in `match.json`); 63 can be located at a shot. `lead_to_goal`/`lead_to_shot` are sequence flags, not counts. See `notes/data_schema.md` ("Goals and goal labels").
 
 ## Stack and layout
 - Python 3.12, venv at `.venv`. Deps in `requirements.txt` (polars, pandas, numpy, scipy, matplotlib, mplsoccer).
 - `src/data` loading and downloading · `src/features` metrics · `src/models` modelling · `src/visualization` plots.
 - Notebooks (`notebooks/`) are for exploration only. Final logic lives in `src/` and must be runnable from a single entry point.
+- Analysis steps are numbered scripts `notebooks/NN_name.py`, run in order from the repo root: `PYTHONPATH=. .venv/bin/python notebooks/NN_name.py`. Each states what it needs. Outputs go to `data/processed/` (not committed) and figures to `figures/`. Tests: `.venv/bin/python -m pytest`.
 - Keep dependencies minimal; add to `requirements.txt` whenever you import something new.
 
 ## Conventions
@@ -44,4 +56,6 @@ Prefer one sharp question, a transparent method, and one very clear visual over 
 - Use plan mode for anything non-trivial and wait for approval before large changes.
 - Ask before pushing, creating remotes, or any outward-facing action. Commit only when asked.
 - Write findings and decisions to `notes/` rather than leaving them in chat.
-- Report results honestly, including failures and small-sample limitations (one tracked match).
+- Report results honestly, including failures and small-sample limitations (20 matches: about 750 cross runners, about 290 picked out, 66 goals; no team rankings).
+- Evaluate ideas critically with evidence before endorsing them, and label anything unverified.
+- README and video are in Mahmoud's own words: Claude drafts the analysis, structure, numbers and figures; Mahmoud writes the prose.

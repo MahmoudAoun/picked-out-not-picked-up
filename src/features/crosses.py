@@ -305,3 +305,53 @@ def delivery_positions(runs: pl.DataFrame, tracking: pl.DataFrame, meta: dict) -
         )
         .select("run_id", "runner_x", "runner_y_rel", "crosser_x", "crosser_y_abs")
     )
+
+
+# --- Run features for "who is picked out / who wins the ball" (H1-H3) -------------------------
+
+SPEED_WINDOW_S = 0.3
+CLOSING_WINDOW_S = 0.5
+
+
+def run_features(runs: pl.DataFrame, tracking: pl.DataFrame, gs1_at_td: pl.DataFrame, meta: dict) -> pl.DataFrame:
+    """Runner speed, closing speed on goal and blind side at the delivery frame t_d.
+
+    Same definitions as the discovery analysis (notebooks/05_who_is_picked_out.py), fixed for H1-H3
+    in notes/crosses_definitions.md. `runs` needs run_id, runner_id, carrier_id, team_id, period, t_d;
+    `gs1_at_td` gives run_id and gs1_id (nearest goal-side outfield defender at t_d, from
+    `duel_summary`). Returns run_id and:
+    - speed: runner displacement over the last 0.3 s before t_d, in m/s;
+    - closing_speed: reduction of the runner's distance to the centre of the goal he attacks over the
+      last 0.5 s, in m/s (positive = getting closer);
+    - blind_side: angle at gs1 between the crosser (the ball) and the runner is above 90 degrees;
+      null when there is no goal-side outfield defender.
+    Only tracking up to t_d is used.
+    """
+    half = meta["pitch_length"] / 2
+    k_speed, k_close = round(SPEED_WINDOW_S * FPS), round(CLOSING_WINDOW_S * FPS)
+    pos = tracking.select("frame", "player_id", "x", "y")
+
+    def at(df: pl.DataFrame, offset: int, who: str, pre: str) -> pl.DataFrame:
+        return (
+            df.with_columns((pl.col("t_d") - offset).alias("_f"))
+            .join(pos.rename({"frame": "_f", "player_id": who, "x": f"{pre}x", "y": f"{pre}y"}), on=["_f", who], how="left")
+            .drop("_f")
+        )
+
+    r = runs.select("run_id", "runner_id", "carrier_id", "team_id", "period", "t_d").with_columns(attack_sign_expr(meta).alias("sign"))
+    r = at(at(at(r, 0, "runner_id", "r0"), k_close, "runner_id", "r5"), k_speed, "runner_id", "r3")
+    r = at(r, 0, "carrier_id", "c0")
+    r = r.join(gs1_at_td.select("run_id", "gs1_id"), on="run_id", how="left")
+    r = at(r, 0, "gs1_id", "d")
+
+    def dgoal(px: str, py: str) -> pl.Expr:
+        return ((half - pl.col(px) * pl.col("sign")) ** 2 + pl.col(py) ** 2).sqrt()
+
+    v1x, v1y = pl.col("c0x") - pl.col("dx"), pl.col("c0y") - pl.col("dy")
+    v2x, v2y = pl.col("r0x") - pl.col("dx"), pl.col("r0y") - pl.col("dy")
+    return r.select(
+        "run_id",
+        (_hypot("r0x", "r0y", "r3x", "r3y") / (k_speed / FPS)).alias("speed"),
+        ((dgoal("r5x", "r5y") - dgoal("r0x", "r0y")) / (k_close / FPS)).alias("closing_speed"),
+        pl.when(pl.col("gs1_id").is_null()).then(None).otherwise((v1x * v2x + v1y * v2y) < 0).alias("blind_side"),
+    )

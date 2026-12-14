@@ -2,7 +2,7 @@ import numpy as np
 import polars as pl
 
 from src.features.crosses import (
-    add_speed, attack_sign_expr, delivery_positions, detect_releases, duel_frames, duel_summary,
+    add_speed, attack_sign_expr, delivery_positions, detect_releases, duel_frames, duel_summary, run_features,
 )
 from src.models.logistic import auc, fit_logistic, match_bootstrap, predict_logistic
 from src.models.xg import goal_angle, in_triangle
@@ -74,3 +74,22 @@ def test_delivery_positions_near_post_sign():
     track = pl.DataFrame({"frame": [5, 5], "player_id": [7, 11], "x": [45.0, 40.0], "y": [-3.0, -30.0]})
     out = delivery_positions(runs, track, META).row(0, named=True)
     assert out["runner_y_rel"] == 3.0 and out["crosser_y_abs"] == 30.0 and out["runner_x"] == 45.0
+
+
+def test_run_features_speed_closing_and_blind_side():
+    # Team 1 attacks +x (goal at x=52.5). Runner runs straight at goal along y=0 at 5 m/s, t_d = frame 10.
+    frames = list(range(5, 11))
+    track = pl.DataFrame({
+        "frame": frames + [10, 10],
+        "player_id": [7] * 6 + [11, 20],
+        "x": [35.0 + 0.5 * (f - 5) for f in frames] + [50.0, 48.0],  # crosser near the byline, defender goal-side
+        "y": [0.0] * 6 + [-30.0, 0.0],
+    })
+    runs = pl.DataFrame({"run_id": ["r", "r2"], "runner_id": [7, 7], "carrier_id": [11, 11], "team_id": [1, 1],
+                         "period": [1, 1], "t_d": [10, 10]})
+    gs1 = pl.DataFrame({"run_id": ["r"], "gs1_id": [20]})  # r2: no goal-side defender
+    out = run_features(runs, track, gs1, META).sort("run_id")
+    assert np.allclose(out["speed"].to_list(), [5.0, 5.0])
+    assert np.allclose(out["closing_speed"].to_list(), [5.0, 5.0])
+    # At the defender (48, 0): crosser at (50, -30), runner at (37.5, 0) -> angle > 90 degrees.
+    assert out["blind_side"].to_list() == [True, None]

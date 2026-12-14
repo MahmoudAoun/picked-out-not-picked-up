@@ -82,6 +82,28 @@ Discovery and confirmation matches are listed in `decisions.md`. Models are fitt
 - **H3 (secondary, low power).** Among picked-out runners, `received` rate on the defender's blind side minus in view. Reported with its CI; not used to decide anything.
 - If H1 and H2 pass, effect sizes in the README are re-estimated on all 20 matches and labelled as such. If H2 fails, the defensive lever is not supported and the entry reports both stages as exploratory.
 
+## Priority check (PC): written 2026-12-14, before linking it to any outcome
+Replaces the prescriptive layer of the plan (D12 and the xG-prevented assignment), which needed H2. Everything here is exploratory: all 20 matches have been seen. The coverage radius R comes from the exploratory separation bands (10 Dec), so outcome comparisons are associations, not the effect of better defending.
+
+**Rule being checked.** At the moment of the cross, the attacker most likely to be picked out should have a goal-side defender within R.
+
+- **PC1 Sample.** Delivered open-play crosses (D1 primary: open play, possession ends in a pass); t_d = delivery frame (D2). Expected: 482 crosses.
+- **PC2 Candidates.** Outfield attackers other than the crosser, in or within 2 m of the penalty area at t_d (attacking frame, tracking positions). Outcome label `targeted` from `passing_option` events and `cross_receiver` runs (notebook 10: the target of every delivered cross is among them).
+- **PC3 Threat score.** P(picked out) from a logistic model (l2 = 1.0) on all candidates: runner x, runner y relative to the crosser's side, crosser x, crosser |y|, number of candidates in the cross, speed over the last 0.3 s, closing speed over the last 0.5 s (definitions as in H1). Scores are leave-one-match-out, so a cross is never scored by a model that saw its match. This extends the confirmed H1 model (tagged runners) to everyone in the box; reported as an extension, with its held-out AUC and how often the top-ranked candidate is the actual target vs chance (mean 1/n).
+- **PC4 Top threat.** The candidate with the highest threat score in the cross.
+- **PC5 Covered.** At least one outfield defender (GK excluded) is goal-side of the attacker (D6) and within R = 4.0 m at t_d. Sensitivity: R = 3.0 and 5.0 m.
+- **PC6 Rule broken.** The top threat is not covered.
+- **PC7 Why (diagnosis, only when the rule is broken).** Take the outfield defender nearest the top threat at t_d. First rule that applies:
+  1. *no defender near:* nobody within 10 m of the top threat;
+  2. *covering a lower threat:* that defender is goal-side within R of another candidate with a lower threat score;
+  3. *covering space:* otherwise.
+- **PC8 Outcomes** (crossing team, within 10 s of t_d, same period; distinct shots): **primary: xG per cross**, the sum of held-out xG (G4 model) of those shots; reported alongside: share of crosses with a shot, goals (labels fixed in `06_goal_counts.py`). Also whether the first shot was taken by the top threat.
+- **PC9 Comparisons.** Rule kept vs broken: mean xG per cross, difference with a 95% CI from 2,000 match-bootstrap resamples (seed 0); same for shot share; goals reported as counts. By diagnosis category: counts and mean xG, no CI (small groups).
+- **PC10 Sensitivity (reported, none decides anything).** R = 3 and 5 m; top threat by speed alone instead of the model; well-observed crosses only (top threat and his 3 nearest defenders detected at t_d).
+- **PC11 Team view (descriptive, no ranking).** Per defending team: crosses faced, share with the rule broken (with CI), xG conceded after broken vs kept crosses. Not used to rank teams (about 24 crosses per team).
+- **PC12 Outputs.** A cross card (pitch at t_d: attackers coloured by threat score, defenders, a circle of radius R around the top threat, the diagnosis and what followed) and a table of all crosses where the rule was broken, with frame numbers for video review.
+- **Known overlap:** notebook 09 already compared tagged runners' separation with goals (runner level). The cross-level comparison above has not been computed.
+
 ## Relevance analysis (first result to show)
 - Share of open-play shots, xG and goals within 10 s of a cross situation (S and T), vs other situations.
 - Funnel: crosses → runners → free at delivery → targeted → received → shot → high-xG → goal.
