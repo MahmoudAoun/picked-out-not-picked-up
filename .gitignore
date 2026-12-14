@@ -15,4 +15,7 @@ __pycache__/
 # Outputs
 models/*.pt
 models/*.pkl
-figures/
+figures/*
+# README figures (the only two): made by run_all.py, committed so the README shows them
+!figures/fig1_three_steps.png
+!figures/fig2_cross_card.png

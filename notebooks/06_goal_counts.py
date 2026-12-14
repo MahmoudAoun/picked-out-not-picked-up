@@ -48,7 +48,7 @@ print("== Goals in the 20 matches ==")
 print(f"match scores {tot['score'][0]} = player goals {tot['player_goals'][0]} + own goals {tot['own_goals'][0]}")
 print(f"shots labelled goal_for {int(shots['goal_label'].sum())}; shots that scored after the two fixes {int(shots['goal'].sum())}")
 per = scores.join(shots.group_by("match_id").agg(pl.col("goal").sum().alias("goal_shots")), on="match_id")
-gap = per.filter(pl.col("score") != pl.col("goal_shots"))
+gap = per.filter(pl.col("score") != pl.col("goal_shots")).sort("match_id")
 print("matches where scored shots != score:", gap.select("match_id", "score", "goal_shots").to_dicts())
 
 print(f"\n== Shots and goals by the crossing team within {WINDOW_S} s of t_d ==")
