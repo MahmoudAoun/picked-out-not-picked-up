@@ -4,6 +4,9 @@ Rewritten 2026-12-15 (evening) after the rebuild: no hindsight, everything the t
 
 Labels: **[C]** passed a pre-registered test on the 10 held-out matches · **[E]** exploratory (all 20 matches, after the confirmation run) · **[T]** pre-registered test that failed, reported as a finding · **[D]** count or description.
 
+## Framing (agreed 16 Dec)
+"Every coach says track the runner; the data shows how often it doesn't happen, when it is lost, and that being near him is not enough." Picking up a runner is a race to the space in front of him, won or lost before the ball is crossed. Step 17 stays out of the README. Outline: `video_outline.md`; README skeleton: `readme_skeleton.md`.
+
 ## Why this problem
 - 20 A-League 2024/25 matches (SkillCorner tracking, events, phases of play). [D]
 - 482 delivered open-play crosses were followed within 10 s by 120 shots and **22 of the 66 goals (a third)**. [D] `06`
@@ -34,6 +37,13 @@ All [E], from `16` (definitions FR1-FR9 in `crosses_definitions.md`, written bef
 - Runners unmarked a second before and still free at the cross are 39% of picked-out runners and scored 5 of their 9 goals.
 - Sensitivity (decides nothing): unmarked vs marked is positive in every variant, from +0.09 [+0.00, +0.18] (1.5 s before) to +0.25 (10 m zone, ≥ 4 m/s). Still free vs picked up is positive in every variant; the interval includes 0 for the 5 m zone (+0.22 [−0.02, +0.42]) and well-observed runners only (+0.19 [−0.02, +0.36]).
 
+**Not a counter-attack effect (post-hoc check, 16 Dec, `18`).** [E]
+- As the ball goes wide, nearly the whole defence runs back towards goal: in the median cross 8 of 10 outfield defenders are running towards their own goal at ≥ 2 m/s a second before. This is what defending a cross looks like, not only counter-attacks. [D]
+- SkillCorner labels 394 of 482 crosses as a settled block (382 low block) and 88 (18%) as a transition, quick break, direct attack or chaotic play. 431 of the 547 unmarked runners are in settled crosses. [D]
+- Against a settled block: unmarked vs marked, won the ball 42% vs 18%, +0.24 [+0.18, +0.29]; still free vs picked up by the cross 48% vs 26%, +0.23 [+0.02, +0.40]. In broken play the gap is the same size (+0.23 [+0.02, +0.42], n = 30 vs 28). All 5 goals by picked-out unmarked runners came against a settled block.
+- Being near is not enough: picked-out runners with a defender within 4 m but on the wrong side won the ball 36%, vs 42% with nobody near and 17% when marked. [E] `16`
+- Tighter than 4 m is no better: at the cross, picked-out runners within 2 m of a defender received the ball 26%, at 2-4 m 30%, free 55%. [E] `09`
+
 **Could a defender get there? (the picture a second before only).**
 - Reach: in the last second before these crosses, defenders end within 2.2 m of where their momentum was taking them in 95% of 2,666 cases (median 0.8 m). [D]
 - For each unmarked runner, the best-placed defender is the one who needs the smallest change of course to get goal-side within 4 m of where the runner is heading. Within reach for **68%** (372 of 547): median change 0.5 m, and 32% were already on course. "Get goal-side" (he is close but on the wrong side) 12%, "pick him up" 56%.
@@ -49,9 +59,10 @@ All [E], from `16` (definitions FR1-FR9 in `crosses_definitions.md`, written bef
 
 ## The tool: a runner review for the defending team
 - `data/processed/free_runners_review.csv`: one row per runner unmarked a second before the cross (547 rows): match, clock, frames a second before and at the cross, teams, runner, speed, status, the best-placed defender, the instruction, the course change and how it compares with real ones, whether he was picked up by the cross, picked out, first touch, shot, xG, goal, well-observed. [D]
+- Figure 2 now carries one line on the defence: against a low block (SkillCorner's label), all 10 outfield defenders running back as the ball goes wide (16 Dec).
 - **Figure 2 (runner card, chosen by Mahmoud from three options picked by a rule fixed before drawing; illustrates, not evidence).** Auckland FC vs Macarthur FC, 54:53. A second before the cross, N. Moreno runs in at 5.9 m/s; the nearest defender goal-side of him is 5.2 m away. Instruction for K. Adamson: pick him up. That needs a 1.9 m change of course in a second; defenders made a bigger change in 10% of the last seconds before these crosses. At the cross Moreno was still free (5.6 m); the cross found him, his first touch won it, and he shot (xG 0.32), no goal.
 
-## Danger a second before (step 17, EXPLORATORY; Mahmoud has not chosen whether it goes in the README)
+## Danger a second before (step 17, EXPLORATORY; not in the README, agreed 16 Dec; kept in the repo)
 Same threat × danger × best-move approach as the dropped optimiser, but every input is the picture a second before the cross (positions, speeds and a forecast of where each attacker will be when the ball arrives). [E]
 - **Top threat:** read a second before, the model's top threat is the attacker the cross goes to in 48% of crosses (chance 40%; AUC 0.64). A weak read; the top threat is a runner 91% of the time.
 - **Where he will arrive:** forecast within 2.4 m (median) 2.2 s ahead; standing still would be 7.4 m off.
@@ -80,4 +91,4 @@ Same threat × danger × best-move approach as the dropped optimiser, but every 
 - Not in scope: corners and set pieces; pose (body orientation) is future work.
 
 ## Reproduce
-Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 13 steps and 32 tests (about 130 s after the download). (Time and the clean-copy check to be filled in after the Wednesday test.)
+Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 13 steps and 32 tests (about 130 s after the download). Clean-copy check passed on 16 Dec: fresh clone and environment, about 5 minutes after installing, every log identical.
