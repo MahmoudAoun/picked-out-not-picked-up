@@ -9,59 +9,23 @@ Needs 03 (shots_xg) and 07 (confirmation_runs). Run from the repo root:
 import numpy as np
 import polars as pl
 
-from src.data.loading import FPS, PROCESSED_DIR, load_events, load_players
+from src.data.loading import FPS, PROCESSED_DIR
+from src.features.crosses import next_touch, player_shot, possessions, shot_possessions
 
 IN = PROCESSED_DIR / "crosses"
 NEXT_S, RUNNER_SHOT_S, CROSS_SHOT_S = 5, 3, 10
-# Goal-label fixes found in notebooks/06_goal_counts.py: own goal on the attacker's shot, label on the assist.
-EXTRA_GOALS = {(2016236, "8_179"), (1925299, "8_790")}
 
 runs = pl.read_parquet(IN / "confirmation_runs.parquet").join(
     pl.read_parquet(IN / "S_runs.parquet").select("match_id", "run_id", "runner_id", "team_id", "period", "t_d"),
     on=["match_id", "run_id"],
 )
 xg = pl.read_parquet(IN / "shots_xg.parquet").select("match_id", pl.col("event_id").alias("shot_id"), "xg_heldout", "header")
+poss = possessions(runs["match_id"].unique().sort().to_list())
+shots = shot_possessions(poss, xg)
 
-poss, roles = [], []
-for mid in runs["match_id"].unique().sort().to_list():
-    ev = load_events(mid).filter(pl.col("event_type") == "player_possession")
-    poss.append(ev.select(
-        pl.lit(mid).alias("match_id"), "event_id", "player_id", pl.col("team_id").alias("p_team"), pl.col("period").alias("p_period"),
-        "frame_start", "frame_end", "end_type", "game_interruption_after",
-    ))
-    roles.append(load_players(mid).select(pl.lit(mid).alias("match_id"), "player_id", (pl.col("role") == "GK").alias("is_gk")))
-poss = pl.concat(poss).join(pl.concat(roles), on=["match_id", "player_id"], how="left")
-shots = (
-    poss.filter(pl.col("end_type") == "shot")
-    .with_columns(
-        (pl.col("game_interruption_after").is_in(["goal_for", "goal_against"]).fill_null(False)
-         | pl.struct("match_id", "event_id").map_elements(lambda r: (r["match_id"], r["event_id"]) in EXTRA_GOALS, return_dtype=pl.Boolean)
-         ).alias("goal"))
-    .join(xg, left_on=["match_id", "event_id"], right_on=["match_id", "shot_id"], how="left")
-)
-
-# --- What happens next: first possession after the cross ---------------------------------------
-nxt = (
-    runs.select("match_id", "run_id", "runner_id", "team_id", "period", "t_d")
-    .join(poss, on="match_id")
-    .filter((pl.col("p_period") == pl.col("period")) & (pl.col("frame_start") > pl.col("t_d"))
-            & (pl.col("frame_start") <= pl.col("t_d") + NEXT_S * FPS))
-    .sort("frame_start")
-    .group_by("match_id", "run_id").first()
-    .select("match_id", "run_id", pl.when(pl.col("player_id") == pl.col("runner_id")).then(pl.lit("the runner"))
-            .when(pl.col("p_team") == pl.col("team_id")).then(pl.lit("another attacker"))
-            .when(pl.col("is_gk")).then(pl.lit("goalkeeper"))
-            .otherwise(pl.lit("a defender")).alias("next_touch"))
-)
-# Runner's own shot: a possession of the runner that starts within 3 s of the cross and ends in a shot.
-rshot = (
-    runs.select("match_id", "run_id", "runner_id", "t_d")
-    .join(shots, left_on=["match_id", "runner_id"], right_on=["match_id", "player_id"])
-    .filter((pl.col("frame_start") > pl.col("t_d")) & (pl.col("frame_start") <= pl.col("t_d") + RUNNER_SHOT_S * FPS))
-    .sort("frame_start").group_by("match_id", "run_id").first()
-    .select("match_id", "run_id", pl.lit(True).alias("runner_shot"), pl.col("xg_heldout").alias("runner_xg"),
-            pl.col("goal").alias("runner_goal"), pl.col("header").alias("runner_header"))
-)
+# --- What happens next: first possession after the cross (within 5 s); the runner's own shot within 3 s ---
+nxt = next_touch(runs, poss, NEXT_S)
+rshot = player_shot(runs, shots, RUNNER_SHOT_S)
 df = (
     runs.join(nxt, on=["match_id", "run_id"], how="left").join(rshot, on=["match_id", "run_id"], how="left")
     .with_columns(pl.col("next_touch").fill_null("nobody within 5 s"), pl.col("runner_shot").fill_null(False),

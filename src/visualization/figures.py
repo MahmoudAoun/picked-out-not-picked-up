@@ -51,24 +51,25 @@ def _titles(ax: plt.Axes, title: str, subtitle: str) -> None:
     ax.text(0, 1.03, subtitle, transform=ax.transAxes, fontsize=9, color=INK_2, va="bottom", linespacing=1.3)
 
 
-def three_steps(runs: pl.DataFrame, path: Path) -> pl.DataFrame:
-    """Figure 1: picked-out rate by speed at the cross (discovery vs held-out) and won-the-ball rate by
-    distance to the nearest goal-side defender (picked-out runners, all 20 matches).
+def three_steps(runs: pl.DataFrame, free: pl.DataFrame, path: Path) -> pl.DataFrame:
+    """Figure 1: picked-out rate by speed at the cross (discovery vs held-out), and won-the-ball rate of picked-out
+    runners by the picture a second before the cross (all 20 matches, exploratory).
 
-    `runs` is confirmation_runs.parquet (one row per tagged cross runner: split, speed, y, sep, rec).
-    Returns the plotted numbers (for the README text and a table view).
+    `runs` is confirmation_runs.parquet (one row per tagged cross runner: split, speed, y).
+    `free` is free_runners.parquet from step 16 (one row per runner seen in tracking a second before the cross:
+    status, marked_x, targeted, won_ball). Returns the plotted numbers (for the README text and a table view).
     """
     speed_order = ["< 2", "2-4", "4-6", "6+"]
-    sep_order = ["≤ 2 m", "2-4 m", "4+ m"]
-    d = runs.with_columns(
-        pl.col("speed").cut([2, 4, 6], labels=speed_order, left_closed=True).alias("speed_band"),
-        pl.col("sep").cut([2, 4], labels=sep_order).alias("sep_band"),
-    )
+    group_order = ["goal-side defender within 4 m", "unmarked, picked up by the cross", "unmarked, still free"]
+    d = runs.with_columns(pl.col("speed").cut([2, 4, 6], labels=speed_order, left_closed=True).alias("speed_band"))
     a_disc = _rates(d.filter(pl.col("split") == "discovery"), "speed_band", "y", speed_order)
     a_held = _rates(d.filter(pl.col("split") == "confirmation"), "speed_band", "y", speed_order)
-    b = _rates(d.filter(pl.col("y") == 1), "sep_band", "rec", sep_order)
+    f = free.filter(pl.col("targeted")).with_columns(
+        pl.when(pl.col("status") == "marked").then(pl.lit(group_order[0]))
+        .when(pl.col("marked_x")).then(pl.lit(group_order[1])).otherwise(pl.lit(group_order[2])).alias("group"))
+    b = _rates(f, "group", "won_ball", group_order)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw={"width_ratios": [4, 3], "wspace": 0.18})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw={"width_ratios": [4, 3.3], "wspace": 0.18})
     x = np.arange(len(speed_order))
     w = 0.3
     _bars(ax1, x - w / 2 - 0.01, a_disc, BLUE, w)
@@ -78,23 +79,26 @@ def three_steps(runs: pl.DataFrame, path: Path) -> pl.DataFrame:
     ax1.set_xlabel("Runner's speed at the moment of the cross", color=INK_2, fontsize=9)
     ax1.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=ORANGE)],
                labels=["discovery (10 matches)", "held-out (10 matches)"], frameon=False, fontsize=9, loc="upper left")
-    _titles(ax1, "1. The cross is aimed at runners arriving at speed",
+    _titles(ax1, "1. The cross finds the runners arriving at speed",
             "Share of cross runners picked out by the cross.\nSame pattern in matches held out before testing (confirmed).")
 
-    xb = np.arange(len(sep_order))
+    xb = np.arange(len(group_order))
     _bars(ax2, xb, b, NEUTRAL, 0.42)
     _style(ax2)
-    ax2.set_xticks(xb, [f"{s}\n(n = {n})" for s, n in zip(sep_order, b["n"])])
-    ax2.set_xlabel("Nearest goal-side defender at the moment of the cross", color=INK_2, fontsize=9)
-    _titles(ax2, "2. They win it when nobody is within 4 m",
-            "Share of picked-out runners who win the ball.\nAll 20 matches; exploratory (threshold chosen after looking).")
-    fig.text(0.01, -0.04, "Bars: share; lines: 95% Wilson intervals. 746 tagged cross runners in 482 open-play crosses, "
-             "20 A-League 2024/25 matches (SkillCorner).", fontsize=8, color=INK_2)
+    labels = ["Marked:\ngoal-side\nwithin 4 m", "Unmarked,\npicked up\nby the cross", "Unmarked,\nstill free\nat the cross"]
+    ax2.set_xticks(xb, [f"{s}\n(n = {n})" for s, n in zip(labels, b["n"])])
+    ax2.set_xlabel("The runner a second before the cross", color=INK_2, fontsize=9)
+    _titles(ax2, "2. A second before the cross, you can see who will be free",
+            "Share of picked-out runners who win the ball (first touch).\nAll 20 matches; exploratory.")
+    fig.text(0.01, -0.13, f"Bars: share; lines: 95% Wilson intervals. Left: {runs.height} runners SkillCorner tags as cross runners. "
+             f"Right: {f.height} picked out of {free.height} runners seen in tracking a second before the cross\n"
+             "(moving at 2 m/s or more, in or near the box). 482 open-play crosses, 20 A-League 2024/25 matches (SkillCorner).",
+             fontsize=8, color=INK_2, linespacing=1.4)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return pl.concat([
         a_disc.rename({"speed_band": "band"}).with_columns(pl.lit("picked out | discovery").alias("panel")),
         a_held.rename({"speed_band": "band"}).with_columns(pl.lit("picked out | held-out").alias("panel")),
-        b.rename({"sep_band": "band"}).with_columns(pl.lit("won the ball | picked out, all 20").alias("panel")),
-    ]).select("panel", "band", "k", "n", "rate", "lo", "hi")
+        b.rename({"group": "band"}).with_columns(pl.lit("won the ball | picked out, a second before, all 20").alias("panel")),
+    ], how="vertical_relaxed").select("panel", "band", pl.col("k", "n").cast(pl.Int64), "rate", "lo", "hi")

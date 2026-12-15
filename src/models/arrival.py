@@ -1,7 +1,7 @@
-"""Where will an attacker be when the ball arrives? (AO2; checked in notebooks/13_projection_check.py)
+"""Where will an attacker be when the ball arrives? (AO2 at the cross; DS3 a second before, notebooks/17)
 
-Linear model of the displacement over the ball's flight, in the attacking frame with y positive on the
-crosser's side, fitted leave-one-match-out. Uses tracking up to the cross only.
+Linear model of the displacement up to the ball's arrival, in the attacking frame with y positive on the
+crosser's side, fitted leave-one-match-out. Uses tracking up to the moment of the decision only.
 """
 import numpy as np
 

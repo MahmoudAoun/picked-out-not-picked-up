@@ -62,7 +62,7 @@ df = k1.join(pl.concat(feats), on=["match_id", "run_id"]).with_columns(
     pl.len().over("match_id", "possession_id").alias("n_runners"),
     pl.col("received").cast(pl.Float64).alias("rec"),
 )
-print(f"discovery: {df.height} runners, {df['possession_id'].n_unique()} crosses, targeted {int(df['y'].sum())} ({df['y'].mean():.3f})")
+print(f"discovery: {df.height} runners, {df.select("match_id", "possession_id").n_unique()} crosses, targeted {int(df['y'].sum())} ({df['y'].mean():.3f})")
 
 
 def rate_table(col: str, bins: list | None = None, labels: list | None = None) -> None:

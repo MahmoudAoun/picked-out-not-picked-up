@@ -27,9 +27,10 @@ STEPS = [
     ("08_full_results", "held-out and 20-match tables"),
     ("09_funnel", "funnel runner -> goal and separation bands"),
     ("10_box_options_and_finishing", "runners vs standing players; pressure after the reception"),
-    ("11_priority_check", "priority check PC1-PC12"),
-    ("13_projection_check", "where attackers arrive (checks the arrival model)"),
-    ("15_assignment", "assignment optimiser AO1-AO10 and the review table"),
+    ("11_priority_check", "priority check PC1-PC12 (inconclusive, kept for the record)"),
+    ("16_free_runners", "free runners a second before the cross (FR1-FR9) and the review table"),
+    ("17_danger_before", "danger a second before the cross (DS1-DS8, exploratory) and the review table"),
+    ("18_counter_check", "are the unmarked runners just counter-attacks? (post-hoc check)"),
     ("12_figure_three_steps", "README figure 1"),
     ("14_cross_cards", "README figure 2"),
 ]

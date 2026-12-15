@@ -1,58 +1,83 @@
 # README and video: numbers to write from
 
-Written 2026-12-15 from the outputs in `data/processed/` (step logs in `data/processed/logs/`); every number reproduces with `python run_all.py`. Budget: README ≤ 1000 words, 2 figures in total; video ≤ 3 min.
+Rewritten 2026-12-15 (evening) after the rebuild: no hindsight, everything the tool says comes from the picture a second before the cross. Numbers come from the outputs in `data/processed/` (step logs in `data/processed/logs/`); every number reproduces with `python run_all.py`. Budget: README ≤ 1000 words, 2 figures in total; video ≤ 3 min. The README and video are Mahmoud's words; this file is the material.
 
-Labels: **[C]** confirmed on the 10 held-out matches · **[E]** exploratory (all 20 matches, after the confirmation run) · **[T]** pre-registered test that failed, reported as a finding · **[D]** count or description.
+Labels: **[C]** passed a pre-registered test on the 10 held-out matches · **[E]** exploratory (all 20 matches, after the confirmation run) · **[T]** pre-registered test that failed, reported as a finding · **[D]** count or description.
 
 ## Why this problem
 - 20 A-League 2024/25 matches (SkillCorner tracking, events, phases of play). [D]
 - 482 delivered open-play crosses were followed within 10 s by 120 shots and **22 of the 66 goals (a third)**. [D] `06`
 - Shots after crosses are better chances: 0.16 xG per shot vs 0.10 for all other shots. [D] `09`
-- Our own xG model (distance, angle, header, defenders in the shooting lane, keeper position): held-out AUC 0.74, 60.9 xG for 61 goals. [D] `03`
+- Our own xG model (distance, angle, header, defenders in the shooting lane, keeper position): held-out AUC 0.74, 60.9 xG for **61 labelled goals** (2 more goals are not labelled as goals in the training data). [D] `03`
 
-## What we found: a cross is defended before the ball arrives
-**Step 1. The crosser picks movement, not space.**
+## Step 1. The cross finds the runners arriving at speed
 - Being free at the cross does not get you picked out: 37.9% vs 37.6% for tightly marked runners. [T] K1 `04`
-- Speed and closing speed predict who is picked out on matches held out until the end: log-loss gain +0.044 [+0.021, +0.070], AUC 0.63 → 0.70. [C] H1 `07`
+- Speed and closing speed predict who the cross finds, on matches held out until the end: log-loss gain +0.044 [+0.021, +0.070], AUC 0.63 → 0.70. [C] H1 `07`
+- **Disclosure for "confirmed" (one sentence, Fable issue 3):** H1 passed its pre-registered held-out test. The plan said to label both stages exploratory if H2 failed; we report H1 as passed because its test did not depend on H2 (decision logged 14 Dec). Or use the label "passed a pre-registered held-out test" instead of "confirmed".
+- Wording (Fable issue 4): "finds", not "picks": `targeted` is a SkillCorner model label, mostly "the attacker nearest to where the ball went".
 - Figure 1, left: held-out picked-out rate 11% under 2 m/s → 55% at 6+ m/s (discovery 6% → 49%). [C] `12`
-- At penalty-spot distance (6-11 m) a standing attacker is picked out 18% of the time, a running one 55%. [E] `10`
+- At penalty-spot distance (6-11 m), a standing attacker is picked out 18% of the time and a running one 55%. [E] `10`
 
-**Step 2. The danger is a picked-out runner with nobody goal-side near him.**
-- Wins the ball, by nearest goal-side defender at the cross: ≤ 2 m 26%, 2-4 m 30%, 4+ m 55%. Tight and loose marking look the same. [E] Figure 1, right `09`
-- **Wrong side (new, 15 Dec):** a defender within 4 m but none goal-side: wins the ball 47% vs 29% with a goal-side defender within 4 m (+19 points [+8, +30]); xG per runner 0.059 vs 0.018. Being on the wrong side is nearly as bad as nobody near (61%). [E]
-- Runners with nobody goal-side within 4 m scored 11 of the 14 runner goals. [E] `09`
-- A smooth "more space, more danger" effect was not confirmed on held-out matches: +0.14 per SD [−0.08, +0.34]. [T] H2 `07`
+## Step 2. A second before the cross, you can see who will be free
+All [E], from `16` (definitions FR1-FR9 in `crosses_definitions.md`, written before the step ran; zone changed from 5 to 7 m before any outcome was read).
 
-**Step 3. After the reception, pressure barely matters.**
-- In good spots (47 receptions): defender within 2 m or not, shot rate 75% vs 77%, xG produced 0.21 vs 0.21. [E] `10`
+**The picture a second before the cross (no outcomes used).**
+- 1,009 runners (≥ 2 m/s, not moving away from goal, in or within 7 m of the box) in 419 of 482 crosses; median speed 4.4 m/s. [D]
+- 46% had a goal-side defender within 4 m (marked), 41% nobody within 4 m (free), 13% a defender within 4 m but none goal-side (wrong side). 328 of 482 crosses had at least one unmarked runner. [D]
+- By the cross: marked and kept 37%, marked but lost 9%, unmarked and picked up 14%, unmarked and still free 40% of runners. [D]
+- Agreement with SkillCorner's cross-runner tags: 54% of our runners are tagged; 73% of tagged runners are our runners (the rest were further than 7 m from the box or slower than 2 m/s a second before). [D]
 
-## The tool: a cross review for analysts
-**Who is the threat (threat ranking).** Held out by match: AUC 0.74 [0.72, 0.76]; the top-ranked attacker is the actual target 60% of the time vs 45% by chance (+0.15 [+0.10, +0.20]). [E] `11`
+**What followed (286 picked-out runners).**
+- Picked-out runners unmarked a second before won the ball (first touch after the cross) **40% vs 17%** when marked: +0.24 [+0.18, +0.29]. Shot 19% vs 8%: +0.11 [+0.04, +0.17]. xG per runner 0.04 vs 0.02. (Match bootstrap, 2,000 resamples.)
+- **Getting to him late works:** unmarked a second before but picked up by the cross: won the ball 24% (n = 42), close to marked all along (17%, n = 132). Still free: 46% (n = 112): +0.23 [+0.04, +0.38]. Shot 25% vs 5%: +0.20 [+0.13, +0.28]; xG 0.05 vs 0.01 per runner. Figure 1, right.
+- Being unmarked does not get you picked out more often (28% vs 29%, −0.00 [−0.07, +0.07]), the same as K1: the cross goes to the runner; the defence decides whether he is free when it arrives.
+- Runners unmarked a second before and still free at the cross are 39% of picked-out runners and scored 5 of their 9 goals.
+- Sensitivity (decides nothing): unmarked vs marked is positive in every variant, from +0.09 [+0.00, +0.18] (1.5 s before) to +0.25 (10 m zone, ≥ 4 m/s). Still free vs picked up is positive in every variant; the interval includes 0 for the 5 m zone (+0.22 [−0.02, +0.42]) and well-observed runners only (+0.19 [−0.02, +0.36]).
 
-**Was he covered (rule: the top threat has a goal-side defender within 4 m).**
-- Broken in 175 of 443 crosses (40%); 57% at 3 m, 27% at 5 m. [D] `11`
-- xG per cross: kept 0.038, broken 0.054, +0.016 [−0.001, +0.034]. Right direction, not confirmed: it would take about three times the data. At 5 m +0.033 [+0.011, +0.056]; well-observed crosses only +0.007 [−0.011, +0.023]. [E] `11`
+**Could a defender get there? (the picture a second before only).**
+- Reach: in the last second before these crosses, defenders end within 2.2 m of where their momentum was taking them in 95% of 2,666 cases (median 0.8 m). [D]
+- For each unmarked runner, the best-placed defender is the one who needs the smallest change of course to get goal-side within 4 m of where the runner is heading. Within reach for **68%** (372 of 547): median change 0.5 m, and 32% were already on course. "Get goal-side" (he is close but on the wrong side) 12%, "pick him up" 56%.
+- **32% of unmarked runners were out of every defender's reach a second before the cross**: the case for picking him up earlier, when the ball goes wide.
+- Leaving a man who is standing still was needed in only 2% of cases.
+- **Post hoc (chosen after seeing the goal cards, no interval):** picked-out runners who were out of every defender's reach a second before won the ball 66% (29 of 44) vs 30% (33 of 110) when a defender could reach them; they scored 4 of the 6 goals by runners unmarked a second before. The most dangerous runners are already out of reach a second before: the case for instruction 3. If used, label it post hoc.
+- When an unmarked runner was picked up by the cross, the defender the tool names did it in 93% of cases: the rule names the defender a coach would expect.
 
-**What was possible in the last second (optimiser).**
-- Defenders change course by at most about 2.2 m from where their momentum takes them in the last second (95% of 2,564 cases). [D] `15`
-- Share of danger left uncovered: **38% as played → 14% with the best single change → 12% if every defender makes his own best move → 10% fully coordinated.** [E] `15`
-- One change helps in 54% of crosses (84% where the rule was broken) and gets 85% of the coordinated gain. [E]
-- Typical fix: the defender ends 1.3 m from where he was; his course change is bigger than 55% of real ones; 16% only had to keep running. [E]
-- Kind of fix (share of the gain): wrong side 51%, near miss 39%, free runner 10%. Instruction: tighten 41%, get goal-side 36%, keep going 14%, pick him up 9%. [E]
-- Same picture with SkillCorner xThreat as the danger measure: 40% → 16% → 13%. [E]
-- What followed: 0.051 xG per cross when one change would have helped vs 0.036, +0.015 [−0.006, +0.038]: not confirmed. [E]
-- Output: a review table of 239 crosses (defender, instruction, frame number) in `data/processed/assignment_suggestions.csv`. [D]
+## The instructions (Mahmoud kept 1, 3 and 4)
+1. **Every runner needs someone goal-side before the cross. The nearest defender takes him, even if that means leaving a standing man.** Unmarked runners who are picked out win the ball 40% vs 17%; the best-placed defender rarely has to leave his man (2%).
+3. **Pick him up early, when the ball goes wide.** A second before the cross, a third of unmarked runners are already out of reach; picked up in time, they do about as well as marked runners (24% vs 17%).
+4. **The runner is the danger, not the man standing still.** H1 [C]; at penalty-spot distance a standing attacker is picked out 18% of the time, a running one 55% [E].
 
-**Figure 2 (cross card, chosen to illustrate).** Adelaide United vs Brisbane FC, 58:23. Goodwin: 44% chance of being picked out, running at 6.1 m/s, nobody goal-side within 11 m; Burke-Gilroy 3.1 m away but on the wrong side. Instruction: Bility gets goal-side of Goodwin, a 1.2 m inside step, an easier course change than 97% of the real ones. Uncovered danger 37% → 0%. No shot followed.
+## The tool: a runner review for the defending team
+- `data/processed/free_runners_review.csv`: one row per runner unmarked a second before the cross (547 rows): match, clock, frames a second before and at the cross, teams, runner, speed, status, the best-placed defender, the instruction, the course change and how it compares with real ones, whether he was picked up by the cross, picked out, first touch, shot, xG, goal, well-observed. [D]
+- **Figure 2 (runner card, chosen by Mahmoud from three options picked by a rule fixed before drawing; illustrates, not evidence).** Auckland FC vs Macarthur FC, 54:53. A second before the cross, N. Moreno runs in at 5.9 m/s; the nearest defender goal-side of him is 5.2 m away. Instruction for K. Adamson: pick him up. That needs a 1.9 m change of course in a second; defenders made a bigger change in 10% of the last seconds before these crosses. At the cross Moreno was still free (5.6 m); the cross found him, his first touch won it, and he shot (xG 0.32), no goal.
 
-## What the optimiser optimises (for the method paragraph)
-Danger of an attacker = chance the cross is aimed at him × xG of a shot from where he will arrive. The optimiser minimises the danger with no goal-side defender within 4 m at the moment of the cross. It is a goal-chance proxy that assumes covering helps; how much it helps is not known, so the result is "danger left open", not goals prevented.
+## Danger a second before (step 17, EXPLORATORY; Mahmoud has not chosen whether it goes in the README)
+Same threat × danger × best-move approach as the dropped optimiser, but every input is the picture a second before the cross (positions, speeds and a forecast of where each attacker will be when the ball arrives). [E]
+- **Top threat:** read a second before, the model's top threat is the attacker the cross goes to in 48% of crosses (chance 40%; AUC 0.64). A weak read; the top threat is a runner 91% of the time.
+- **Where he will arrive:** forecast within 2.4 m (median) 2.2 s ahead; standing still would be 7.4 m off.
+- **Danger left open (on the forecast, what a defender could see):** if every defender carries on, 43%; with the best single change, 17%; with coordinated changes, 11%. Level depends on the 4 m line (3 m: 58%, 5 m: 29%).
+- **Does it matter? (pre-registered DS7, passed):** crosses with more of their danger left open (above the median share) were followed by 0.055 xG within 10 s vs 0.033: +0.022 [+0.007, +0.038]. Holds with a straight-line forecast and a wider reach and at 5 m; gone at 3 m (+0.006 [−0.012, +0.023]); borderline on well-observed crosses only (+0.017 [−0.000, +0.034]). Post-hoc: the effect is the same size within crosses with low and with high total danger, so it is not only "more attackers, more danger".
+- **His man:** the suggested move is to the defender's own man in 58% of cases (get tighter), a real switch to another attacker in 35 of 292 (12%), and getting goal-side of the man he is already next to in 9.
+- **Stay or switch?** The data cannot answer it: the defender made the suggested switch in 1 of 35 cases. When the switch was suggested and he stayed, 0.080 xG followed per cross (34 crosses, 1 goal), vs 0.044 when a tighten-up was suggested and not made: counts only, not a test.
+- **Cards (gallery, illustrate, not evidence):** `figures/gallery/danger_fig2.png` (Moreno: top threat 36%, Adamson's own man; danger left open 44% → 0% with one change), `danger_switch.png` (Adamson leaving M. Mata for Moreno), `danger_tighten.png` (Ferreyra on Jakoliš), `danger_leave_man.png` (Brillante next to Nagasawa on the wrong side).
+- **Review table:** `data/processed/danger_before_review.csv`, one row per cross (448): danger, share left open, after one change, top threat, top danger, the move, his man, whether it happened, what followed.
+
+## Credit and originality (one sentence each)
+- Neighbours: Shah 2026 (Analytics Cup winner) and `Arnoldek11/read-and-position` for reachable defender positions; the SSAC27 package `Jalzn/when-is-a-cross-decided` for tracking research on crosses (package README opened, paper not opened: cite the package).
+- "We found no other public Analytics Cup entry on crosses (GitHub search, 15 Dec)." Not "first work on crosses".
+
+## Dropped from the README
+- The hindsight optimiser (38% → 14% danger left uncovered): it used where attackers were going to be. Mahmoud's decision, 15 Dec.
+- "After the reception, pressure barely matters": the interval is about ±25 points. If mentioned: "we could not detect an effect of pressure after the reception".
+- The priority rule and its xG test (`11`): inconclusive, kept in the repo for the record, not a README claim.
 
 ## Limits to state
-- 20 matches, 443 checked crosses, 22 goals after crosses: associations, no team rankings.
-- The 4 m line was chosen after seeing the data; much of the optimiser's gain is small moves across the 4 m or goal-side line.
-- SkillCorner labels are model outputs; about 43% of player positions are extrapolated (well-observed checks reported).
+- 20 matches, 482 crosses, 286 picked-out runners, 9 goals by them: associations, no team rankings.
+- Not causal: a runner left free may be one the defence chose to leave; the data cannot show that picking him up would have stopped the chance. Getting to him late looks as good as marking him all along, but this is observed, not tested.
+- The 4 m line was chosen after seeing the data (sensitivity at 3 and 5 m points the same way); the 7 m zone was chosen before outcomes by agreement with SkillCorner's tags.
+- The runner's path is a straight line from his last 0.3 s; reach is what defenders did (95%), not what they could do at full effort.
+- SkillCorner labels are model outputs; about 43% of player positions are extrapolated (well-observed checks reported above).
 - Not in scope: corners and set pieces; pose (body orientation) is future work.
 
 ## Reproduce
-Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 13 steps and 22 tests in about 2-3 minutes. Checked in a clean copy on 15 Dec: every number and both figures identical.
+Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 13 steps and 32 tests (about 130 s after the download). (Time and the clean-copy check to be filled in after the Wednesday test.)

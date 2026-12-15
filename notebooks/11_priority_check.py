@@ -19,7 +19,8 @@ from mplsoccer import Pitch
 
 from src.data.loading import FPS, PROCESSED_DIR, load_events, load_match_meta, load_players, load_tracking
 from src.features.crosses import delivery_positions, run_features
-from src.features.priority import RADIUS_M, box_candidates, candidate_coverage, candidate_defender_pairs, diagnose, is_covered
+from src.features.priority import (RADIUS_M, box_candidates, candidate_coverage, candidate_defender_pairs, diagnose, is_covered,
+                                   target_labels)
 from src.models.logistic import auc, lomo_predict, match_bootstrap
 
 L2, B, SEED = 1.0, 2000, 0
@@ -69,11 +70,7 @@ for mid in sorted(sits["match_id"].unique().to_list()):
 
     # PC2: candidates from tracking; `targeted` from passing_option events and cross_receiver runs.
     c = box_candidates(sm, trk, players, meta)
-    po = ev.filter((pl.col("event_type") == "passing_option") & pl.col("associated_player_possession_event_id").is_in(sm["possession_id"].implode()))
-    lab = pl.concat([
-        po.select(pl.col("associated_player_possession_event_id").alias("possession_id"), "player_id", "targeted", pl.lit(False).alias("run_tag")),
-        s_runs.filter(pl.col("match_id") == mid).select("possession_id", pl.col("runner_id").alias("player_id"), "targeted", pl.lit(True).alias("run_tag")),
-    ]).group_by("possession_id", "player_id").agg(pl.col("targeted").fill_null(False).any(), pl.col("run_tag").any())
+    lab = target_labels(ev, s_runs.filter(pl.col("match_id") == mid), sm["possession_id"])
     c = c.join(lab, on=["possession_id", "player_id"], how="left").with_columns(
         pl.col("targeted").fill_null(False), pl.col("run_tag").fill_null(False),
         pl.concat_str("possession_id", pl.lit(":"), pl.col("player_id").cast(pl.String)).alias("run_id"),

@@ -84,4 +84,11 @@ Each file lists sources with URL/DOI; anything not opened is labelled UNVERIFIED
 - **Method:** Notational video analysis.
 - **Relevance to us:** Crossing research is mostly notational and attacking-side; tracking-based cross defending looks open.
 
-Full competitor and literature scan: `research/originality_check_2026-12-08.md`.
+### When Is a Cross Predictable? Uncovering Temporal Leakage in Soccer Tracking Data (authors not named in the package README, SSAC27, 2026)
+- **Link/DOI:** https://github.com/Jalzn/when-is-a-cross-decided (replication package README opened 2026-12-15; **the paper itself not opened**: cite the package, not the paper's claims).
+- **Claim (as the README states it):** cross success becomes more predictable after the strike, and part of the apparent gain is leakage from reconstructed post-strike ball tracks; defensive movement in the first 0.6 s after the strike carries most of the clean gain; a pre-strike score replicates across four leagues.
+- **Method:** 10,871 crosses (commercial feed), match-grouped logistic and tabular models over a time grid around the strike; ball-feed linearity audit on four feeds incl. SkillCorner open data.
+- **Data needed:** commercial tracking (only anonymised summaries shipped).
+- **Relevance to us:** tracking research on crosses exists, so no "first" claim. Leakage is the methodological risk to name (extrapolated positions, `targeted`); our detected-only check answers it. Attacking-side predictability, not who to pick up.
+
+Full competitor and literature scan: `research/originality_check_2026-12-08.md`; update `research/originality_check_2026-12-15.md`.

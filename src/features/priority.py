@@ -39,6 +39,16 @@ def box_candidates(
     )
 
 
+def target_labels(events: pl.DataFrame, s_runs: pl.DataFrame, possession_ids: pl.Series) -> pl.DataFrame:
+    """PC2 labels: per (possession_id, player_id), `targeted` from passing_option events and cross_receiver runs, and
+    `run_tag` (a SkillCorner cross_receiver run). `s_runs` holds this match's runs (possession_id, runner_id, targeted)."""
+    po = events.filter((pl.col("event_type") == "passing_option") & pl.col("associated_player_possession_event_id").is_in(possession_ids.implode()))
+    return pl.concat([
+        po.select(pl.col("associated_player_possession_event_id").alias("possession_id"), "player_id", "targeted", pl.lit(False).alias("run_tag")),
+        s_runs.select("possession_id", pl.col("runner_id").alias("player_id"), "targeted", pl.lit(True).alias("run_tag")),
+    ]).group_by("possession_id", "player_id").agg(pl.col("targeted").fill_null(False).any(), pl.col("run_tag").any())
+
+
 def candidate_defender_pairs(cands: pl.DataFrame, tracking: pl.DataFrame, players: pl.DataFrame, meta: dict) -> pl.DataFrame:
     """Every candidate x every outfield defender (GK excluded) at t_d: distance and goal-side flag (D6).
 

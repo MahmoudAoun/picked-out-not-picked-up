@@ -93,3 +93,18 @@ def test_run_features_speed_closing_and_blind_side():
     assert np.allclose(out["closing_speed"].to_list(), [5.0, 5.0])
     # At the defender (48, 0): crosser at (50, -30), runner at (37.5, 0) -> angle > 90 degrees.
     assert out["blind_side"].to_list() == [True, None]
+
+
+def test_next_touch_and_player_shot_work_when_the_runner_column_is_player_id():
+    from src.features.crosses import next_touch, player_shot
+
+    rows = pl.DataFrame({"match_id": [1, 1], "rid": ["a", "b"], "player_id": [7, 8], "team_id": [1, 1], "period": [1, 1], "t_d": [100, 100]})
+    poss = pl.DataFrame({"match_id": [1, 1], "event_id": ["e1", "e2"], "player_id": [20, 7], "p_team": [2, 1], "p_period": [1, 1],
+                         "frame_start": [105, 120], "frame_end": [110, 125], "end_type": ["clearance", "shot"],
+                         "game_interruption_after": [None, None], "is_gk": [False, False]})
+    nt = {r["rid"]: r["next_touch"] for r in next_touch(rows, poss, key="rid", who="player_id").iter_rows(named=True)}
+    assert nt == {"a": "a defender", "b": "a defender"}  # the first touch is the defender's for both runners
+    shots = poss.filter(pl.col("end_type") == "shot").with_columns(pl.lit(False).alias("goal"), pl.lit(0.2).alias("xg_heldout"),
+                                                                   pl.lit(False).alias("header"))
+    sh = {r["rid"]: r["runner_xg"] for r in player_shot(rows, shots, key="rid", who="player_id").iter_rows(named=True)}
+    assert sh == {"a": 0.2}  # runner 7's own shot, 2 s after the cross

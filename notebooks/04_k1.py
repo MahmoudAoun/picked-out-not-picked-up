@@ -40,7 +40,7 @@ df = (
     .drop_nulls(LOCATION + ["sep", "y"])
 )
 df.write_parquet(IN / "k1_runs.parquet")
-print(f"runners {df.height} in {df['possession_id'].n_unique()} crosses, {df['match_id'].n_unique()} matches; targeted {int(df['y'].sum())} ({df['y'].mean():.3f})")
+print(f"runners {df.height} in {df.select("match_id", "possession_id").n_unique()} crosses, {df['match_id'].n_unique()} matches; targeted {int(df['y'].sum())} ({df['y'].mean():.3f})")
 print("separation at delivery (m): quantiles", [round(df["sep"].quantile(q), 2) for q in (.1, .25, .5, .75, .9)],
       "| free (>3 m):", round((df["sep"] > 3).mean(), 3), "| tracked (<=2 m):", round((df["sep"] <= 2).mean(), 3))
 

@@ -8,7 +8,7 @@ match's goal line (pitches are 104-106 m long).
 import numpy as np
 import polars as pl
 
-from src.data.loading import FPS
+from src.data.loading import FPS, load_events, load_players
 
 BOX_DEPTH = 16.5
 BOX_HALF_WIDTH = 20.16
@@ -354,4 +354,70 @@ def run_features(runs: pl.DataFrame, tracking: pl.DataFrame, gs1_at_td: pl.DataF
         (_hypot("r0x", "r0y", "r3x", "r3y") / (k_speed / FPS)).alias("speed"),
         ((dgoal("r5x", "r5y") - dgoal("r0x", "r0y")) / (k_close / FPS)).alias("closing_speed"),
         pl.when(pl.col("gs1_id").is_null()).then(None).otherwise((v1x * v2x + v1y * v2y) < 0).alias("blind_side"),
+    )
+
+
+# --- What happened after the cross (shared by notebooks 09 and 16) --------------------------------
+
+# Goal-label fixes found in notebooks/06_goal_counts.py: own goal on the attacker's shot, label on the assist.
+GOAL_FIXES = {(2016236, "8_179"), (1925299, "8_790")}
+
+
+def possessions(match_ids: list[int]) -> pl.DataFrame:
+    """All player possessions of these matches: match_id, event_id, player_id, p_team, p_period, frame_start,
+    frame_end, end_type, game_interruption_after, is_gk."""
+    poss, roles = [], []
+    for mid in match_ids:
+        ev = load_events(mid).filter(pl.col("event_type") == "player_possession")
+        poss.append(ev.select(
+            pl.lit(mid).alias("match_id"), "event_id", "player_id", pl.col("team_id").alias("p_team"), pl.col("period").alias("p_period"),
+            "frame_start", "frame_end", "end_type", "game_interruption_after",
+        ))
+        roles.append(load_players(mid).select(pl.lit(mid).alias("match_id"), "player_id", (pl.col("role") == "GK").alias("is_gk")))
+    return pl.concat(poss).join(pl.concat(roles), on=["match_id", "player_id"], how="left")
+
+
+def shot_possessions(poss: pl.DataFrame, xg: pl.DataFrame) -> pl.DataFrame:
+    """Possessions that end in a shot, with goal (incl. GOAL_FIXES) and the held-out xG.
+
+    `xg`: match_id, shot_id, xg_heldout, header (from shots_xg.parquet).
+    """
+    return (
+        poss.filter(pl.col("end_type") == "shot")
+        .with_columns(
+            (pl.col("game_interruption_after").is_in(["goal_for", "goal_against"]).fill_null(False)
+             | pl.struct("match_id", "event_id").map_elements(lambda r: (r["match_id"], r["event_id"]) in GOAL_FIXES, return_dtype=pl.Boolean)
+             ).alias("goal"))
+        .join(xg, left_on=["match_id", "event_id"], right_on=["match_id", "shot_id"], how="left")
+    )
+
+
+def next_touch(rows: pl.DataFrame, poss: pl.DataFrame, within_s: float = 5.0, key: str = "run_id", who: str = "runner_id") -> pl.DataFrame:
+    """Who has the first possession starting within `within_s` after the cross frame t_d: 'the runner' (`who`),
+    'another attacker', 'goalkeeper' or 'a defender'. `rows`: match_id, key, who, team_id, period, t_d.
+    Rows with no possession in the window are absent."""
+    return (
+        rows.select("match_id", key, pl.col(who).alias("_who"), "team_id", "period", "t_d")  # `who` may be named player_id, as in poss
+        .join(poss, on="match_id")
+        .filter((pl.col("p_period") == pl.col("period")) & (pl.col("frame_start") > pl.col("t_d"))
+                & (pl.col("frame_start") <= pl.col("t_d") + within_s * FPS))
+        .sort("frame_start")
+        .group_by("match_id", key).first()
+        .select("match_id", key, pl.when(pl.col("player_id") == pl.col("_who")).then(pl.lit("the runner"))
+                .when(pl.col("p_team") == pl.col("team_id")).then(pl.lit("another attacker"))
+                .when(pl.col("is_gk")).then(pl.lit("goalkeeper"))
+                .otherwise(pl.lit("a defender")).alias("next_touch"))
+    )
+
+
+def player_shot(rows: pl.DataFrame, shots: pl.DataFrame, within_s: float = 3.0, key: str = "run_id", who: str = "runner_id") -> pl.DataFrame:
+    """The player's own shot: his first possession starting within `within_s` after t_d that ends in a shot
+    (runner_shot, runner_xg, runner_goal, runner_header). `shots` from `shot_possessions`. Rows without one are absent."""
+    return (
+        rows.select("match_id", key, pl.col(who).alias("_who"), "t_d")
+        .join(shots, left_on=["match_id", "_who"], right_on=["match_id", "player_id"])
+        .filter((pl.col("frame_start") > pl.col("t_d")) & (pl.col("frame_start") <= pl.col("t_d") + within_s * FPS))
+        .sort("frame_start").group_by("match_id", key).first()
+        .select("match_id", key, pl.lit(True).alias("runner_shot"), pl.col("xg_heldout").alias("runner_xg"),
+                pl.col("goal").alias("runner_goal"), pl.col("header").alias("runner_header"))
     )
