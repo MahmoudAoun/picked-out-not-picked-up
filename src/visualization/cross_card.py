@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
+from matplotlib.colors import to_rgba
 from matplotlib.patches import Polygon
 from mplsoccer import VerticalPitch
 
@@ -36,7 +37,7 @@ def lens_polygon(a: np.ndarray, g: np.ndarray, radius: float = RADIUS_M, n: int 
 
 
 def runner_card(r: dict, path: Path, note: str = "", threat: dict | None = None, men: dict | None = None, extra: str = "",
-                own_man: int | None = None) -> None:
+                own_man: int | None = None, cones: list[dict] | None = None) -> None:
     """Draw one unmarked runner a second before the cross (attacking frame, goal at the top).
 
     `r` is a row of free_runners_review.parquet (step 16). Arrows: where each player was heading (1 s at his speed
@@ -44,7 +45,8 @@ def runner_card(r: dict, path: Path, note: str = "", threat: dict | None = None,
     best-placed defender to the nearest point of that zone. Hollow markers: positions at the cross; dotted: the ball.
     Optional (step 17): `threat` {player_id: chance of being picked out, read at T} labels the attackers (top one bold);
     `men` {def_id: man_id} draws a grey line from each defender to his man; `extra` is a text block before the legend;
-    `own_man` (the named defender's man, if he leaves him) is drawn on top with his name.
+    `own_man` (the named defender's man, if he leaves him) is drawn on top with his name. `cones` (step 19): where a
+    defender's head pointed, each {x, y, ux, uy, ls, label} in pitch coordinates, drawn as a 30-degree, 7 m wedge.
     """
     mid, t0, tc = r["match_id"], r["t_d"], r["t_cross"]
     meta, players = load_match_meta(mid), load_players(mid)
@@ -111,6 +113,15 @@ def runner_card(r: dict, path: Path, note: str = "", threat: dict | None = None,
         ax.scatter(*xy(*pos[own_man]), s=120, color=ATT, edgecolors=INK, linewidths=1.5, zorder=10)
         ax.annotate(names.get(own_man, "?") + " (his man)", xy(*pos[own_man]), xytext=(0, -10), textcoords="offset points", ha="center",
                     va="top", fontsize=8.5, color=INK, zorder=10, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+    for c in cones or []:
+        ang = np.arctan2(c["uy"], c["ux"]) + np.radians(np.linspace(-30, 30, 13))
+        wx = np.r_[c["x"], c["x"] + 7 * np.cos(ang), c["x"]]
+        wy = np.r_[c["y"], c["y"] + 7 * np.sin(ang), c["y"]]
+        ax.add_patch(Polygon(np.c_[xy(wx, wy)], closed=True, fc=to_rgba(DEF, 0.15) if c["ls"] == "-" else "none", ec=DEF, lw=1.2,
+                             ls=c["ls"], zorder=3))
+        tip = xy(c["x"] + 7.6 * np.cos(ang[6]), c["y"] + 7.6 * np.sin(ang[6]))
+        ax.annotate(c["label"], tip, ha="center", va="center", fontsize=7.5, color=INK_2, zorder=8,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
     if threat:
         top_id = max(threat, key=threat.get)
         for pid, p in threat.items():

@@ -31,6 +31,7 @@ STEPS = [
     ("16_free_runners", "free runners a second before the cross (FR1-FR9) and the review table"),
     ("17_danger_before", "danger a second before the cross (DS1-DS8, exploratory) and the review table"),
     ("18_counter_check", "are the unmarked runners just counter-attacks? (post-hoc check)"),
+    ("19_pose_look", "body pose: did the defender see the runner? (case study, 2 matches; downloads 1.2 GB once)"),
     ("12_figure_three_steps", "README figure 1"),
     ("14_cross_cards", "README figure 2"),
 ]

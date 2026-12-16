@@ -73,6 +73,14 @@ Same threat × danger × best-move approach as the dropped optimiser, but every 
 - **Cards (gallery, illustrate, not evidence):** `figures/gallery/danger_fig2.png` (Moreno: top threat 36%, Adamson's own man; danger left open 44% → 0% with one change), `danger_switch.png` (Adamson leaving M. Mata for Moreno), `danger_tighten.png` (Ferreyra on Jakoliš), `danger_leave_man.png` (Brillante next to Nagasawa on the wrong side).
 - **Review table:** `data/processed/danger_before_review.csv`, one row per cross (448): danger, share left open, after one change, top threat, top danger, the move, his man, whether it happened, what followed.
 
+## Body pose: could the defender see him? (step 19, branch `pose-look`, EXPLORATORY case study; README use not decided)
+SkillCorner's open body pose (head and shoulders, 25 fps) covers 2 of the 20 matches: 52 runners unmarked a second before the cross, 41 within reach. Counts only. [E]
+- Defenders watch the ball: the best-placed defender's head points within 30° of the ball for a median 76% of the 2 s before (markers 86%).
+- 35 of 52 free runners were never in the middle of his view in those 2 s; 27 of 52 were behind his head a second before the cross.
+- 10 of 52 were in the middle of his view, within his reach, and still not picked up by the cross (of 41 within reach, 14 were in view; 4 of those were picked up). In 5 of the 10 he turned his head to the runner, away from the ball.
+- Card: `figures/gallery/pose_looked.png` (Kikianis chasing Segecic, who is in the middle of his view for the whole 2 s).
+- Limits: 2 matches (8 of the 10 in one), "in view" = head within 30°, not eye gaze; peripheral vision not modelled.
+
 ## Credit and originality (one sentence each)
 - Neighbours: Shah 2026 (Analytics Cup winner) and `Arnoldek11/read-and-position` for reachable defender positions; the SSAC27 package `Jalzn/when-is-a-cross-decided` for tracking research on crosses (package README opened, paper not opened: cite the package).
 - "We found no other public Analytics Cup entry on crosses (GitHub search, 15 Dec)." Not "first work on crosses".
