@@ -57,4 +57,4 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python run_all.py
 ```
-`run_all.py` downloads the SkillCorner open data (about 2 GB) and, once, the body pose of 2 matches (about 1.2 GB), then runs the 15 numbered steps in `notebooks/` and the tests. Outputs: tables and logs in `data/processed/`, figures in `figures/`; about 5 minutes after installing, plus downloads (TIME). The held-out test (step 07) is skipped once its output exists. Pinned versions, no proprietary software. Definitions and a dated decision log: `notes/`.
+`run_all.py` downloads the SkillCorner open data (about 2 GB) and, once, the body pose of 2 matches (about 1.2 GB), then runs the 15 numbered steps in `notebooks/` and the tests. Outputs: tables and logs in `data/processed/`, figures in `figures/`; about 6 minutes after installing, downloads included (fresh clone, 17 December). The held-out test (step 07) is skipped once its output exists. Pinned versions, no proprietary software. Definitions and a dated decision log: `notes/`.
