@@ -16,8 +16,8 @@ Labels: **[C]** passed a pre-registered test on the 10 held-out matches · **[E]
 ## Step 1. The cross finds the runners arriving at speed
 - Being free at the cross does not get you picked out: 37.9% vs 37.6% for tightly marked runners. [T] K1 `04`
 - Speed and closing speed predict who the cross finds, on matches held out until the end: log-loss gain +0.044 [+0.021, +0.070], AUC 0.63 → 0.70. [C] H1 `07`
-- **Disclosure for "confirmed" (one sentence, Fable issue 3):** H1 passed its pre-registered held-out test. The plan said to label both stages exploratory if H2 failed; we report H1 as passed because its test did not depend on H2 (decision logged 14 Dec). Or use the label "passed a pre-registered held-out test" instead of "confirmed".
-- Wording (Fable issue 4): "finds", not "picks": `targeted` is a SkillCorner model label, mostly "the attacker nearest to where the ball went".
+- **Disclosure for "confirmed" (one sentence, from the independent review of 15 Dec):** H1 passed its pre-registered held-out test. The plan said to label both stages exploratory if H2 failed; we report H1 as passed because its test did not depend on H2 (decision logged 14 Dec). Or use the label "passed a pre-registered held-out test" instead of "confirmed".
+- Wording (independent review, 15 Dec): "finds", not "picks": `targeted` is a SkillCorner model label, mostly "the attacker nearest to where the ball went".
 - Figure 1, left: held-out picked-out rate 11% under 2 m/s → 55% at 6+ m/s (discovery 6% → 49%). [C] `12`
 - At penalty-spot distance (6-11 m), a standing attacker is picked out 18% of the time and a running one 55%. [E] `10`
 

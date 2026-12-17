@@ -21,7 +21,7 @@ Written 2026-12-16; body pose section added 17 Dec (its 70 words taken from sect
 ## 3. The cross finds the runner (120) + Figure 1 (left panel)
 - Being free at the cross does not get you picked out: 37.9% vs 37.6% (our first test, failed, reported). [T]
 - Speed does: picked-out rate 11% under 2 m/s → 55% at 6+ m/s, on the held-out matches; log-loss gain +0.044 [+0.021, +0.070]. [C]
-- Disclosure sentence for "passed" (see `readme_numbers.md`, Fable issue 3).
+- Disclosure sentence for "passed" (see `readme_numbers.md`, independent review of 15 Dec).
 - Wording: "finds", not "picks" (`targeted` is a SkillCorner model label).
 
 ## 4. It is a race, and you can see it a second before (160) + Figure 1 (right panel)

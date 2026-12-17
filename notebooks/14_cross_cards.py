@@ -24,6 +24,7 @@ from pathlib import Path
 import polars as pl
 
 from src.data.loading import PROCESSED_DIR
+from src.visualization.card_v2 import runner_card_v2
 from src.visualization.cross_card import runner_card
 
 IN = PROCESSED_DIR / "crosses"
@@ -45,10 +46,12 @@ PHASE = {"low_block": "a low block", "medium_block": "a medium block", "high_blo
 if FIG2 is not None:
     m, p, q = FIG2
     cc = pl.read_parquet(IN / "counter_check.parquet").filter((pl.col("match_id") == m) & (pl.col("possession_id") == p)).row(0, named=True)
-    shape = (f"Against {PHASE.get(cc['def_phase'], 'an unlabelled phase')} (SkillCorner's label). As the ball goes wide, "
-             f"{'all ' + str(cc['n_def']) if cc['n_back'] == cc['n_def'] else str(cc['n_back']) + ' of ' + str(cc['n_def'])} outfield defenders are running back towards their goal: picking him up is a race to the space in front of him.")
-    draw(rev.filter((pl.col("match_id") == m) & (pl.col("possession_id") == p) & (pl.col("player_id") == q)).row(0, named=True),
-         Path("figures/fig2_cross_card.png"), extra=shape)
+    # version 2 design (legend, short text), chosen by Mahmoud 17 Dec; version 1 drew runner_card(..., extra=<defence line>)
+    r2 = rev.filter((pl.col("match_id") == m) & (pl.col("possession_id") == p) & (pl.col("player_id") == q)).row(0, named=True)
+    runner_card_v2(r2, Path("figures/fig2_cross_card.png"), text="short",
+                   context=f"against {PHASE.get(cc['def_phase'], 'an unlabelled phase')} (SkillCorner's label)")
+    print(f"written: figures/fig2_cross_card.png (match {m}, possession {p}, runner {r2['runner']}, {r2['time_end']}); "
+          f"{cc['n_back']} of {cc['n_def']} outfield defenders running back")
 else:
     print("figure 2 not chosen yet: run with --options")
 if "--options" in sys.argv:

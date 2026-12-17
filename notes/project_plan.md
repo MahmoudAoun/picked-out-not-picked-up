@@ -4,7 +4,7 @@ Status as of 2026-12-15 (evening, after the rebuild without hindsight). Deadline
 Companion notes: `crosses_definitions.md` (pre-registered definitions and tests; free runners FR1-FR9), `decisions.md` (dated log of every decision and result), `readme_numbers.md` (every README number with its label and source), `research/originality_check_2026-12-15.md` (competitors). Earlier versions of this plan (priority rule plus a hindsight optimiser) are in git history.
 
 ## 0. Problem definition (agreed 2026-12-14, solution reframed 2026-12-15)
-**Title:** Who should you pick up? Defending crosses before the ball arrives.
+**Title (from 17 Dec):** Picked Out, Not Picked Up. Subtitle: Marginal gains in the race to the runner (Mahmoud, 17 Dec). Earlier: Who should you pick up? Defending crosses before the ball arrives.
 
 **The problem.** In the second before a cross, each defender in the box chooses whom to stay close to, and there are more attackers and spaces than defenders. In our 20 A-League matches, 482 delivered open-play crosses were followed within 10 seconds by 120 shots and 22 of the 66 goals (a third).
 
