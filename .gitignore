@@ -22,3 +22,7 @@ figures/*
 
 # Private notes (Mahmoud, 17 Dec): not for the public repo
 notes/review_fable.md
+
+# Packaging build output
+*.egg-info/
+build/

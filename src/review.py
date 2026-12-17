@@ -252,9 +252,6 @@ def _write(out: Path, title: str, eyebrow: str, lede: str, sections: list[Sectio
     if defenders is not None and defenders.height:
         md += ["## Defenders the tool named", "", "| " + " | ".join(defenders.columns) + " |", "|" + "---|" * len(defenders.columns)]
         md += ["| " + " | ".join("" if v is None else str(v) for v in r) + " |" for r in defenders.iter_rows()] + [""]
-    md += [CAVEAT, "", POSE_NOTE, ""]
-    (out / "summary.md").write_text("\n".join(md), encoding="utf-8")
-
     pick = {"all": rev, "picked": rev.filter(pl.col("targeted")), "none": rev.clear()}[cards]
     figs: dict[str, dict] = {}
     for r in pick.iter_rows(named=True):
@@ -265,6 +262,17 @@ def _write(out: Path, title: str, eyebrow: str, lede: str, sections: list[Sectio
         k = _key(r)
         path = replay(r, out / "replays" / f"{k}.mp4", dpi=100)
         figs.setdefault(k, {"r": r})["replay"] = f"replays/{path.name}"
+
+    if figs:
+        md += ["## The runners the cross found", ""]
+        for f in figs.values():
+            r = f["r"]
+            head = f"{r['runner']}, {r['time_end']} ({r['crossing_team']} attacking)"
+            md += [f"### {head}", ""]
+            md += [f"![{head}]({f['card']})", ""] if "card" in f else []
+            md += [f"[Replay (MP4)]({f['replay']})", ""] if "replay" in f else []
+    md += [CAVEAT, "", POSE_NOTE, ""]
+    (out / "summary.md").write_text("\n".join(md), encoding="utf-8")
 
     p = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
          f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body><div class='wrap'>",

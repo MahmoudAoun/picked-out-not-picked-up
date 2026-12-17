@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "picked-out-not-picked-up"
+version = "0.1.0"
+description = "Open-play crosses in SkillCorner tracking: who should pick up the runner a second before the cross, and a review tool for coaches (Analytics Cup 2027)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Mahmoud Aoun" }]
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/MahmoudAoun/picked-out-not-picked-up"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
