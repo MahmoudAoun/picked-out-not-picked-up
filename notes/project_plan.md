@@ -1,6 +1,6 @@
 # Who should you pick up? Project plan
 
-Status as of 2026-12-15 (evening, after the rebuild without hindsight). Deadline **Friday 18 December 2026**. Single author: Mahmoud Aoun.
+Status as of 2026-12-15 (evening, after the rebuild without hindsight). Deadline **Saturday 19 December 2026, 08:00 UTC / 09:00 CET** (confirmed by Mahmoud 17 Dec; Wednesday was not a day off). Single author: Mahmoud Aoun.
 Companion notes: `crosses_definitions.md` (pre-registered definitions and tests; free runners FR1-FR9), `decisions.md` (dated log of every decision and result), `readme_numbers.md` (every README number with its label and source), `research/originality_check_2026-12-15.md` (competitors). Earlier versions of this plan (priority rule plus a hindsight optimiser) are in git history.
 
 ## 0. Problem definition (agreed 2026-12-14, solution reframed 2026-12-15)
@@ -19,7 +19,7 @@ Companion notes: `crosses_definitions.md` (pre-registered definitions and tests;
 2. Step 2 is reported with its sensitivity (R 3/4/5 m, 0.7/1.0/1.5 s, zone 5/6/7/10 m, well-observed only) and labelled exploratory.
 3. Everything reproduces from one command in a clean environment.
 
-**Not in scope:** rest defence, corners and set pieces, ranking teams, pose (future work).
+**Not in scope:** rest defence, corners and set pieces, ranking teams, body pose beyond a first look (2 matches, step 19; in since 17 Dec).
 
 ## 1. Evidence so far
 | Step | Result | Status |
@@ -40,7 +40,8 @@ Companion notes: `crosses_definitions.md` (pre-registered definitions and tests;
 2. Crosses, runners, duels, xG model and gates (03); K1, discovery, goals, confirmation, tables (04-08); funnel and outcome helpers (09, `src/features/crosses.py`); runners vs standing players (10); priority check (11).
 3. Free runners (16, `src/features/free_runners.py`): runners a second before the cross from tracking; marked / wrong side / free; picked up by the cross or not; best-placed defender from his momentum and observed reach; instruction; what followed; review table.
 4. Danger a second before (17, exploratory): threat, forecast arrival, danger, best single and coordinated moves, each defender's man, what followed; review table.
-5. Figures: figure 1 (12), figure 2 runner card (14); gallery cards with `--gallery` and `--danger`.
+5. Body pose, a first look (19, 2 matches): was the free runner in the best-placed defender's view? Pose card for the video.
+6. Figures: figure 1 (12), figure 2 runner card (14); gallery cards with `--gallery` and `--danger`.
 
 ## 3. README figures (budget: 2 figures/tables)
 1. **Figure 1:** picked-out rate by speed at the cross (discovery vs held-out) next to won-the-ball rate of picked-out runners by the picture a second before (marked / unmarked, picked up by the cross / unmarked, still free).
@@ -59,9 +60,10 @@ Companion notes: `crosses_definitions.md` (pre-registered definitions and tests;
 | Day | Work |
 |---|---|
 | Tue 15 | Rebuild done: step 16, both figures, pipeline, notes; step 17 (danger a second before) run, not yet in the README |
-| Wed 16 (day off) | Mahmoud writes README prose and the video script; clean-environment test **with Mahmoud's OK** |
-| Thu 17 | Mahmoud records the video; final review; repo made public with Mahmoud's OK |
-| Fri 18 | Submit (buffer) |
+| Wed 16 (late) | Clean-environment test passed (00:37); pose case study on branch `pose-look`. 30-40 min: decisions (pose, review note, region) and the README opening |
+| Thu 17 (evening) | Body pose decided in, as a first look; `pose-look` merged. Mahmoud writes the README from `readme_skeleton.md` and the video script from `video_outline.md`; Claude checks every number, label and word count; GitHub repo created (private) **with Mahmoud's OK**; optional replay clip |
+| Fri 18 (evening) | Mahmoud records and uploads the video (≤ 3:00); Claude freezes the repo: final run and fresh-clone test of the final commit (OK needed: reruns 07 in the copy); tidy (reword mentions of the private review note); push, make public **with Mahmoud's OK**; submit (Europe region) |
+| Sat 19 before 09:00 CET | Buffer only |
 
 ## 6. Risks and fallbacks
 | Risk | Mitigation / fallback |

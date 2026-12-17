@@ -19,3 +19,6 @@ figures/*
 # README figures (the only two): made by run_all.py, committed so the README shows them
 !figures/fig1_three_steps.png
 !figures/fig2_cross_card.png
+
+# Private notes (Mahmoud, 17 Dec): not for the public repo
+notes/review_fable.md

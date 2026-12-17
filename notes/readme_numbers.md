@@ -73,12 +73,12 @@ Same threat × danger × best-move approach as the dropped optimiser, but every 
 - **Cards (gallery, illustrate, not evidence):** `figures/gallery/danger_fig2.png` (Moreno: top threat 36%, Adamson's own man; danger left open 44% → 0% with one change), `danger_switch.png` (Adamson leaving M. Mata for Moreno), `danger_tighten.png` (Ferreyra on Jakoliš), `danger_leave_man.png` (Brillante next to Nagasawa on the wrong side).
 - **Review table:** `data/processed/danger_before_review.csv`, one row per cross (448): danger, share left open, after one change, top threat, top danger, the move, his man, whether it happened, what followed.
 
-## Body pose: could the defender see him? (step 19, branch `pose-look`, EXPLORATORY case study; README use not decided)
+## Body pose: could the defender see him? (step 19, EXPLORATORY case study; in the README (section 5) and the video as "a first look", decided 17 Dec)
 SkillCorner's open body pose (head and shoulders, 25 fps) covers 2 of the 20 matches: 52 runners unmarked a second before the cross, 41 within reach. Counts only. [E]
 - Defenders watch the ball: the best-placed defender's head points within 30° of the ball for a median 76% of the 2 s before (markers 86%).
-- 35 of 52 free runners were never in the middle of his view in those 2 s; 27 of 52 were behind his head a second before the cross.
+- 35 of 52 unmarked runners (not "free": 7 of the 10 below were wrong side) were never in the middle of his view in those 2 s; 27 of 52 were behind his head a second before the cross.
 - 10 of 52 were in the middle of his view, within his reach, and still not picked up by the cross (of 41 within reach, 14 were in view; 4 of those were picked up). In 5 of the 10 he turned his head to the runner, away from the ball.
-- Card: `figures/gallery/pose_looked.png` (Kikianis chasing Segecic, who is in the middle of his view for the whole 2 s).
+- Card: `figures/gallery/pose_looked.png` (Kikianis chasing Segecic, who is in the middle of his view in 50 of 51 frames of the 2 s).
 - Limits: 2 matches (8 of the 10 in one), "in view" = head within 30°, not eye gaze; peripheral vision not modelled.
 
 ## Credit and originality (one sentence each)
@@ -96,7 +96,7 @@ SkillCorner's open body pose (head and shoulders, 25 fps) covers 2 of the 20 mat
 - The 4 m line was chosen after seeing the data (sensitivity at 3 and 5 m points the same way); the 7 m zone was chosen before outcomes by agreement with SkillCorner's tags.
 - The runner's path is a straight line from his last 0.3 s; reach is what defenders did (95%), not what they could do at full effort.
 - SkillCorner labels are model outputs; about 43% of player positions are extrapolated (well-observed checks reported above).
-- Not in scope: corners and set pieces; pose (body orientation) is future work.
+- Not in scope: corners and set pieces; body pose beyond a first look at the 2 matches that have it.
 
 ## Reproduce
-Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 13 steps and 32 tests (about 130 s after the download). Clean-copy check passed on 16 Dec: fresh clone and environment, about 5 minutes after installing, every log identical.
+Python 3.12: `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (versions pinned), then `.venv/bin/python run_all.py` from the repo root. It downloads about 2 GB, then runs 15 steps and 35 tests; step 19 also downloads about 1.2 GB of body pose for 2 matches, once. Clean-copy check passed on 16 Dec, before pose was merged: fresh clone and environment, about 5 minutes after installing, every log identical. Re-time with pose in Friday's fresh-clone test.

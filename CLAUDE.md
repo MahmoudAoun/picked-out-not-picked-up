@@ -17,7 +17,7 @@ Question space: how tracking + contextual data help us understand how players an
 - Everything must run without proprietary software (no Excel/Tableau/PowerBI).
 - Repo must be public, MIT-licensed (`LICENSE.md` exists), and work out of the box from a clean environment.
 - Do not commit data. `/data/` is gitignored; `src/data/download_data.py` fetches it.
-- **Deadline: 18 December 2026.**
+- **Deadline: Saturday 19 December 2026, 08:00 UTC (09:00 CET).** Work sessions left: Thursday and Friday evenings.
 - Submission = YouTube video of **max 3 min** (what we did, why this problem, how we approached and solved it, implications and open-source potential) + public repo + `README.md` of **max 1000 words and max 2 figures/tables total**, in the author's own words, aligned with the video, with enough documentation to reproduce results in a clean environment. Keep every analysis decision traceable to that budget.
 
 ## Judging criteria (20% each)
