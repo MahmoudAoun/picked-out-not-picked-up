@@ -1,7 +1,7 @@
 # Picked Out, Not Picked Up
 **Marginal gains in the race to the runner**
 
-Analytics Cup 2027, Football (Europe) · Mahmoud Aoun · SkillCorner tracking, A-League 2024/25 · Video: [YouTube](LINK)
+Analytics Cup 2027, Football (Europe) · Mahmoud Aoun · SkillCorner tracking, A-League 2024/25 · Video: [YouTube](https://youtu.be/JEt0EhM8fqE) · Slides: [PDF](docs/slides.pdf)
 
 ## Why crosses
 In 20 A-League matches, 482 open-play crosses were followed within 10 seconds by 120 shots and 22 of the 66 goals, a third. Those shots are better chances (0.16 xG per shot vs 0.10 for other shots). Every coach says track the runner. I asked when that breaks down, and whether a defender could see it coming in time.
@@ -15,7 +15,7 @@ In 20 A-League matches, 482 open-play crosses were followed within 10 seconds by
 ## Step 1: the cross finds the runner
 My first test failed: being free at the moment of the cross does not make a runner more likely to be picked out (37.9% vs 37.6%). Speed does. On the held-out matches, runners arriving at under 2 m/s were picked out 11% of the time, runners above 6 m/s 55% (Figure 1, left; log-loss gain +0.044 [+0.021, +0.070]). This **passed a held-out test**; my second hypothesis, that separation at the cross decides who wins the ball, did not.
 
-So the cross goes to the runner whether he is marked or not. Marking does not stop the cross; it decides who wins the ball.
+So the cross goes to the runner whether he is marked or not. The question is whether marking stops him winning the ball.
 
 ![Figure 1](figures/fig1_three_steps.png)
 
